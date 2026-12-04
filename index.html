@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131314" media="(prefers-color-scheme: dark)">
+<title>Japan Trip</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f0f4f9;
+  --text: #1f1f1f;
+  --muted: #5f6368;
+  --line: #e1e3e1;
+  --blue: #0b57d0;
+  --blue-soft: #d3e3fd;
+  --on-blue: #ffffff;
+  --red: #d93025;
+  --shadow: 0 1px 3px rgba(60,64,67,.3), 0 4px 8px 3px rgba(60,64,67,.15);
+  --appbar: 56px;
+  --tabs: 64px;
+  --hour: 60px;
+  --font: -apple-system, BlinkMacSystemFont, "Google Sans", Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131314; --surface: #1e1f20; --surface-2: #282a2c; --text: #e3e3e3; --muted: #9aa0a6;
+    --line: #333537; --blue: #a8c7fa; --blue-soft: #004a77; --on-blue: #062e6f; --red: #f28b82;
+    --shadow: 0 1px 3px rgba(0,0,0,.6), 0 4px 8px 3px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131314; --surface: #1e1f20; --surface-2: #282a2c; --text: #e3e3e3; --muted: #9aa0a6;
+  --line: #333537; --blue: #a8c7fa; --blue-soft: #004a77; --on-blue: #062e6f; --red: #f28b82;
+  --shadow: 0 1px 3px rgba(0,0,0,.6), 0 4px 8px 3px rgba(0,0,0,.35);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg); color: var(--text); font-family: var(--font);
+  overflow: hidden; overscroll-behavior: none;
+}
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+a { color: inherit; }
+.app { position: fixed; inset: 0; display: flex; flex-direction: column; max-width: 560px; margin: 0 auto; background: var(--bg); }
+
+/* ---------- App bar ---------- */
+.appbar {
+  height: calc(var(--appbar) + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 8px 0 8px;
+  display: flex; align-items: center; gap: 4px; flex: none; background: var(--bg);
+}
+.appbar h1 { font-size: 22px; font-weight: 400; margin: 0 0 0 8px; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.appbar h1 small { font-size: 13px; color: var(--muted); margin-left: 6px; }
+.icon-btn { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.icon-btn:active { background: var(--surface-2); }
+.icon-btn svg { width: 24px; height: 24px; fill: currentColor; }
+.today-btn { position: relative; }
+.today-btn span { position: absolute; top: 19px; left: 0; right: 0; text-align: center; font-size: 10px; font-weight: 700; }
+#backBtn[hidden] { display: none; }
+
+/* ---------- Views ---------- */
+main { flex: 1; position: relative; overflow: hidden; }
+.view { position: absolute; inset: 0; display: none; flex-direction: column; }
+.view.on { display: flex; }
+
+/* ---------- 2-week grid ---------- */
+.wk { display: grid; grid-template-columns: repeat(7, 1fr); flex: none; border-bottom: 1px solid var(--line); }
+.wk div { text-align: center; font-size: 11px; font-weight: 500; color: var(--muted); padding: 4px 0 6px; letter-spacing: .3px; }
+.grid { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); grid-template-rows: repeat(2, 1fr); min-height: 0; }
+.cell {
+  border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  display: flex; flex-direction: column; align-items: stretch; padding: 4px 2px 3px; min-width: 0; min-height: 0; text-align: left;
+}
+.cell:nth-child(7n) { border-right: 0; }
+.cell:active { background: var(--surface-2); }
+.cell.out { color: var(--muted); cursor: default; }
+.cell.out:active { background: none; }
+.dnum {
+  align-self: center; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 12px; font-weight: 500; margin-bottom: 3px; flex: none;
+}
+.cell.today .dnum { background: var(--blue); color: var(--on-blue); }
+.cell .mon { font-size: 9px; color: var(--muted); text-align: center; margin: -3px 0 2px; }
+.chips { flex: 1; display: flex; flex-direction: column; gap: 3px; min-height: 0; }
+.chip {
+  position: relative; flex: 1 1 0; min-height: 40px; max-height: 150px; border-radius: 6px; overflow: hidden;
+  background: var(--k) var(--img) center/cover no-repeat; color: #fff;
+  display: flex; flex-direction: column; justify-content: space-between; padding: 3px 3px 3px 5px;
+}
+.chip::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,.15) 45%, rgba(0,0,0,.6) 100%); }
+.chip::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--k); }
+.chip > * { position: relative; }
+.chip .ct { font-size: 9px; font-weight: 600; opacity: .95; }
+.chip .cn { font-size: 10px; font-weight: 600; line-height: 1.15; letter-spacing: -.2px; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.legend { flex: none; display: flex; flex-wrap: wrap; gap: 6px 12px; padding: 8px 12px 10px; font-size: 11px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend i { width: 9px; height: 9px; border-radius: 50%; background: var(--k); display: inline-block; }
+
+/* ---------- Day carousel ---------- */
+.car {
+  flex: 1; display: flex; gap: 12px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
+  padding: 8px 28px 4px; scrollbar-width: none; min-height: 0;
+}
+.car::-webkit-scrollbar { display: none; }
+.card {
+  flex: 0 0 100%; scroll-snap-align: center; border-radius: 24px; background: var(--surface);
+  box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; min-height: 0; text-align: left;
+  margin-bottom: 8px;
+}
+.card.today { outline: 2px solid var(--blue); outline-offset: -2px; }
+.hero { position: relative; height: 56%; min-height: 170px; display: flex; flex: none; background: var(--surface-2); }
+.hero .hi { flex: 1; background: var(--img) center/cover no-repeat; }
+.hero .hi + .hi { border-left: 2px solid var(--surface); }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.05) 30%, rgba(0,0,0,.7) 100%); pointer-events: none; }
+.hero-txt { position: absolute; left: 18px; right: 18px; bottom: 14px; color: #fff; z-index: 1; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
+.hero-txt .dayno { font-size: 12px; font-weight: 700; letter-spacing: 1.2px; opacity: .9; }
+.hero-txt .dname { font-size: 26px; font-weight: 500; line-height: 1.15; }
+.hero-txt .badge { display: inline-block; margin-left: 8px; font-size: 11px; vertical-align: middle; background: var(--blue); color: var(--on-blue); border-radius: 10px; padding: 2px 8px; text-shadow: none; font-weight: 600; }
+.elist { list-style: none; margin: 0; padding: 8px 10px; flex: 1; overflow-y: auto; min-height: 0; }
+.erow { display: flex; gap: 12px; align-items: center; padding: 8px; border-radius: 14px; width: 100%; text-align: left; }
+.erow:active { background: var(--surface-2); }
+.erow img { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; flex: none; }
+.erow .et { font-size: 13px; color: var(--muted); }
+.erow .en { font-size: 15px; font-weight: 500; line-height: 1.25; }
+.erow .ek { font-size: 11px; font-weight: 600; color: var(--k); margin-top: 2px; }
+.card-foot { flex: none; padding: 10px 18px 16px; display: flex; justify-content: flex-end; }
+.pill-btn { background: var(--blue); color: var(--on-blue); border-radius: 20px; padding: 10px 18px; font-size: 14px; font-weight: 600; }
+.empty { color: var(--muted); padding: 20px 10px; font-size: 14px; }
+.car-nav { flex: none; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 2px 0 8px; }
+.car-nav .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--line); transition: background .2s, transform .2s; }
+.car-nav .dot.on { background: var(--blue); transform: scale(1.3); }
+.car-nav .arrow { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; }
+.car-nav .arrow svg { width: 22px; height: 22px; fill: var(--muted); }
+
+/* ---------- Day (hours) view ---------- */
+.strip { flex: none; display: flex; gap: 2px; overflow-x: auto; padding: 2px 8px 6px; scrollbar-width: none; }
+.strip::-webkit-scrollbar { display: none; }
+.sp { flex: 0 0 46px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; border-radius: 14px; }
+.sp .sw { font-size: 11px; color: var(--muted); font-weight: 500; }
+.sp .sd { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; font-weight: 500; }
+.sp.today .sd { color: var(--blue); font-weight: 700; }
+.sp.sel .sd { background: var(--blue); color: var(--on-blue); }
+.sp .sx { display: flex; gap: 2px; height: 5px; }
+.sp .sx i { width: 5px; height: 5px; border-radius: 50%; background: var(--k); }
+.dtitle { flex: none; padding: 2px 16px 8px; font-size: 14px; color: var(--muted); border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; }
+.dtitle b { color: var(--text); font-weight: 500; }
+.tl-wrap { flex: 1; overflow-y: auto; position: relative; min-height: 0; }
+.tl { position: relative; margin: 10px 0 24px; }
+.tl.slide-l { animation: slideL .22s ease-out; }
+.tl.slide-r { animation: slideR .22s ease-out; }
+@keyframes slideL { from { transform: translateX(40px); opacity: .3; } to { transform: none; opacity: 1; } }
+@keyframes slideR { from { transform: translateX(-40px); opacity: .3; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .tl.slide-l, .tl.slide-r { animation: none; } }
+.hr { position: absolute; left: 0; right: 0; height: var(--hour); }
+.hr::after { content: ""; position: absolute; left: 56px; right: 0; top: 0; border-top: 1px solid var(--line); }
+.hr span { position: absolute; left: 0; width: 48px; text-align: right; top: -7px; font-size: 11px; color: var(--muted); }
+.ev {
+  position: absolute; border-radius: 10px; overflow: hidden; color: #fff; text-align: left;
+  background: var(--k) var(--img) center/cover no-repeat; padding: 8px 10px 8px 12px;
+  display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(0,0,0,.25); border: 1px solid var(--bg);
+}
+.ev::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.75) 0%, rgba(0,0,0,.25) 50%, rgba(0,0,0,.55) 100%); }
+.ev::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--k); }
+.ev > * { position: relative; }
+.ev-h { font-size: 15px; font-weight: 700; line-height: 1.2; text-shadow: 0 1px 3px rgba(0,0,0,.6); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.ev-t { font-size: 12px; opacity: .92; margin-top: 2px; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.ev-k { margin-top: auto; align-self: flex-start; font-size: 10px; font-weight: 700; letter-spacing: .4px; background: var(--k); border-radius: 6px; padding: 2px 6px; text-transform: uppercase; }
+.ev.short .ev-h { -webkit-line-clamp: 1; font-size: 13px; }
+.ev.short .ev-k { display: none; }
+.now { position: absolute; left: 52px; right: 0; height: 2px; background: var(--red); z-index: 3; pointer-events: none; }
+.now::before { content: ""; position: absolute; left: -6px; top: -5px; width: 12px; height: 12px; border-radius: 50%; background: var(--red); }
+
+/* ---------- Eat & book ---------- */
+.more { flex: 1; overflow-y: auto; padding: 4px 16px 24px; }
+.more h2 { font-size: 15px; font-weight: 600; margin: 18px 4px 10px; }
+.more h2:first-child { margin-top: 6px; }
+.lcard { display: flex; gap: 12px; align-items: stretch; background: var(--surface); box-shadow: var(--shadow); border-radius: 16px; overflow: hidden; margin-bottom: 10px; width: 100%; text-align: left; }
+.lcard img { width: 96px; object-fit: cover; flex: none; }
+.lcard .lb { padding: 10px 12px 10px 0; flex: 1; min-width: 0; }
+.lcard .lt { font-size: 15px; font-weight: 600; }
+.lcard .ls { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.lcard .la { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.lcard .he { font-size: 13px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+.tag { display: inline-block; font-size: 11px; font-weight: 700; color: #fff; background: var(--k); border-radius: 6px; padding: 2px 6px; margin-top: 4px; }
+.mini-btn { font-size: 13px; font-weight: 600; color: var(--blue); background: var(--blue-soft); border-radius: 14px; padding: 6px 12px; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+.food { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.ft { position: relative; aspect-ratio: 1 / 1; border-radius: 16px; overflow: hidden; background: var(--surface-2) var(--img) center/cover no-repeat; color: #fff; text-align: left; padding: 10px; display: flex; flex-direction: column; justify-content: flex-end; }
+.ft::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,.75) 100%); }
+.ft > * { position: relative; }
+.ft .fh { font-size: 18px; font-weight: 700; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.ft .fe { font-size: 12px; opacity: .9; }
+.ft .chk { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; display: grid; place-items: center; background: rgba(0,0,0,.25); }
+.ft.done .chk { background: #1e8e3e; border-color: #1e8e3e; }
+.ft .chk svg { width: 16px; height: 16px; fill: #fff; opacity: 0; }
+.ft.done .chk svg { opacity: 1; }
+.ft.done { filter: saturate(.55); }
+.note { font-size: 12px; color: var(--muted); margin: 6px 4px 0; }
+
+/* ---------- Bottom tabs ---------- */
+.tabs {
+  flex: none; height: calc(var(--tabs) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
+  display: flex; background: var(--surface-2); border-top: 1px solid var(--line);
+}
+.tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; font-weight: 500; color: var(--muted); }
+.tab .ti { width: 56px; height: 30px; border-radius: 15px; display: grid; place-items: center; transition: background .2s; }
+.tab svg { width: 22px; height: 22px; fill: currentColor; }
+.tab.on { color: var(--text); }
+.tab.on .ti { background: var(--blue-soft); }
+
+/* ---------- Event sheet ---------- */
+.scrim { position: fixed; inset: 0; background: rgba(0,0,0,.45); opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 10; }
+.scrim.on { opacity: 1; pointer-events: auto; }
+.sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; max-width: 560px; margin: 0 auto; max-height: 92%;
+  background: var(--surface); border-radius: 24px 24px 0 0; z-index: 11; transform: translateY(105%);
+  transition: transform .3s cubic-bezier(.2,.8,.2,1); display: flex; flex-direction: column; overflow: hidden;
+}
+.sheet.on { transform: none; }
+@media (prefers-reduced-motion: reduce) { .sheet, .scrim { transition: none; } }
+.sh-hero { position: relative; height: 230px; flex: none; background: var(--k) var(--img) center/cover no-repeat; color: #fff; }
+.sh-hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 35%, rgba(0,0,0,.78) 100%); }
+.sh-hero .grab { position: absolute; top: 8px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: rgba(255,255,255,.7); }
+.sh-close { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,.4); display: grid; place-items: center; z-index: 1; }
+.sh-close svg { width: 22px; height: 22px; fill: #fff; }
+.sh-head { position: absolute; left: 20px; right: 20px; bottom: 16px; }
+.sh-head .tag { margin: 0 0 6px; }
+.sh-head h2 { margin: 0; font-size: 24px; line-height: 1.2; font-weight: 600; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+.sh-body { overflow-y: auto; padding: 8px 0 calc(24px + env(safe-area-inset-bottom)); }
+.row { display: flex; gap: 20px; padding: 12px 20px; align-items: flex-start; }
+.row > svg { width: 22px; height: 22px; fill: var(--muted); flex: none; margin-top: 1px; }
+.row .rt { font-size: 15px; line-height: 1.45; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.row .rs { font-size: 13px; color: var(--muted); }
+.row .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.row [dir="rtl"], .he[dir="auto"] { text-align: start; }
+.sh-body hr { border: 0; border-top: 1px solid var(--line); margin: 6px 0; }
+.big-acts { display: flex; gap: 10px; padding: 8px 20px 4px; flex-wrap: wrap; }
+.big-acts a { flex: 1 1 140px; text-align: center; text-decoration: none; padding: 12px; border-radius: 22px; font-size: 14px; font-weight: 600; }
+.big-acts .primary { background: var(--blue); color: var(--on-blue); }
+.big-acts .secondary { background: var(--blue-soft); color: var(--blue); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="appbar">
+    <button class="icon-btn" id="backBtn" aria-label="Back" hidden><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button>
+    <h1 id="title">December 2026</h1>
+    <button class="icon-btn today-btn" id="todayBtn" aria-label="Go to today"><svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14v11z"/></svg><span id="todayNum"></span></button>
+  </header>
+
+  <main>
+    <section class="view" id="v-grid"></section>
+    <section class="view" id="v-days"></section>
+    <section class="view" id="v-day"></section>
+    <section class="view" id="v-more"></section>
+  </main>
+
+  <nav class="tabs">
+    <button class="tab" data-tab="grid"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4V5zm2 2v4h3V7H6zm5 0v4h2V7h-2zm4 0v4h3V7h-3zm-9 6v4h3v-4H6zm5 0v4h2v-4h-2zm4 0v4h3v-4h-3z"/></svg></span>2 weeks</button>
+    <button class="tab" data-tab="days"><span class="ti"><svg viewBox="0 0 24 24"><path d="M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 2v12h10V6H7zM1 7h2v10H1V7zm20 0h2v10h-2V7z"/></svg></span>Days</button>
+    <button class="tab" data-tab="more"><span class="ti"><svg viewBox="0 0 24 24"><path d="M8.1 13.34l2.83-2.83L3.91 3.5a4 4 0 0 0 0 5.66l4.19 4.18zm6.78-1.81c1.53.71 3.68.21 5.27-1.38 1.91-1.91 2.28-4.65.81-6.12-1.46-1.46-4.2-1.1-6.12.81-1.59 1.59-2.09 3.74-1.38 5.27L3.7 19.87l1.41 1.41L12 14.41l6.88 6.88 1.41-1.41L13.41 13l1.47-1.47z"/></svg></span>Eat &amp; book</button>
+  </nav>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+
+<script>
+// ---------------------------------------------------------------------------
+// Trip data, from the trip doc. Times are Tokyo time. "approx" means the doc
+// gave only a start time, so the end is an estimate.
+// ---------------------------------------------------------------------------
+const TRIP_START = '2026-12-07';
+const TRIP_END = '2026-12-19';
+const GRID_START = '2026-12-06'; // Sunday, so the grid is exactly 2 x 7
+
+const KIND = {
+  booking:     { label: 'Booking',        color: '#039be5' },
+  freetour:    { label: 'Free tour',      color: '#33b679' },
+  reservation: { label: 'Reservation',    color: '#f4511e' },
+  tickets:     { label: 'Buy tickets',    color: '#8e24aa' },
+  food:        { label: 'Food',           color: '#e67c73' },
+};
+
+const EVENTS = [
+  { id: 'maguro', date: '2026-12-07', start: '19:30', end: '21:00', approx: true, kind: 'food',
+    title: 'Maguro Mart', short: 'Maguro Mart', img: 'maguro',
+    place: 'Maguro Mart', maps: 'https://maps.app.goo.gl/eCHxY7iPqBke6Snn6',
+    notes: 'Tuna dinner on the first evening.' },
+
+  { id: 'ramen', date: '2026-12-08', start: '11:00', end: '15:00', approx: false, kind: 'booking',
+    title: 'Ramen Making from Scratch', short: 'Ramen class', img: 'ramen',
+    place: 'JR Akihabara Station, outside the Central Ticket Gate · Akihabara Station, Chiyoda City, 101-0028',
+    maps: 'https://www.google.com/maps/dir/?api=1&destination=35.698383,139.7730717&destination_place_id=ChIJKTP54qeOGGARsZf1fyU2jxU',
+    notes: 'Ramen course, 4 hours. Guides wait in front of the Yostar OFFICIAL SHOP with a sign at 11:00.' },
+
+  { id: 'tsukiji', date: '2026-12-09', start: '11:00', end: '14:00', approx: true, kind: 'booking',
+    title: 'Tokyo Tsukiji Fish Market Food and Walking Tour', short: 'Tsukiji food tour', img: 'otoro',
+    place: 'Starbucks Coffee - Tsukiji Station, 8, Chuo City, 104-0045',
+    maps: 'https://www.google.com/maps/dir/?api=1&destination=35.6679239,139.7720981&destination_place_id=ChIJ__9jnN-LGGARfCh2LsH86YY' },
+
+  { id: 'koenji', date: '2026-12-09', start: '15:30', end: '17:30', approx: true, kind: 'freetour',
+    title: 'Underground Tokyo: Koenji Free Walking Tour', short: 'Koenji tour', img: 'koenji',
+    place: 'Koenji Station North Exit',
+    he: `אווירת רטרו: טיילו באזורי שתייה מוארים בפנסים החבויים מתחת למסילות הרכבת וחקרו סמטאות צרות ששכחו מהזמן.
+
+מרכז תרבותי: גלו מדוע שכונה זו הפכה למרכז בעל שם עולמי לאופנת וינטג', מוזיקה עצמאית וביטוי יצירתי.
+
+חיים מקומיים: במקום לסמן ציוני דרך מפורסמים, אנו מתמקדים ב"טוקיו האמיתית". תראו היכן תושבים מתאספים, תרכשו קניות בשוטנגאי המסורתיים (רחובות השוק) ותאזינו למוזיקאי רחוב.
+
+רוח קהילתית: למדו על ההיסטוריה המקומית ועל אורח החיים הייחודי ששומר על קואנג'י אותנטי בעיר המשתנה ללא הרף.
+
+סיור זה מושלם למטיילים שרוצים להחליף את גורדי השחקים בחוויה מלאת נשמה וקהילתית. בואו לראות היכן הרוח היצירתית של טוקיו באמת חיה!` },
+
+  { id: 'ebike', date: '2026-12-10', start: '09:30', end: '12:30', approx: true, kind: 'booking',
+    title: 'Tokyo Guided E-Bike Tour: Hidden Streets and Local Neighborhoods', short: 'E-bike tour', img: 'aoyama',
+    place: '2-chōme-33-71 Minamiaoyama, Minato City, 107-0062' },
+
+  { id: 'matsue', date: '2026-12-11', start: '13:00', end: '14:30', approx: true, kind: 'reservation',
+    title: 'Matsue · Shibuya Scramble Square', short: 'Matsue', img: 'scramble',
+    place: 'Shibuya Scramble Square', mapsQuery: 'Matsue Shibuya Scramble Square',
+    ref: '6FAR9V', notes: 'Reservation is accepted. Shibuya Sky is in this building (tickets still to book, see Eat & book).' },
+
+  { id: 'shibuyanight', date: '2026-12-11', start: '18:00', end: '20:00', approx: true, kind: 'freetour',
+    title: 'Shibuya Night Walking Tour: Discover the Hidden Gems', short: 'Shibuya night', img: 'shibuya',
+    place: 'In front of the big G-Shock watch in the window of the Hachiko Box, Shibuya Station', mapsQuery: 'Hachiko Box Shibuya Station',
+    he: `אנחנו מתחילים בפסל האיקו האייקוני, ואז צוללים לתוך Shibuya Chuo-Gai, רחוב בידור תוסס מלא באורות בהירים, מסעדות ואנרגיה קלאסית של חיי לילה בטוקיו. משם, אנחנו מטפסים על גבעת Dogenzaka, אזור הידוע בברים הרטרו, נקודות המוזיקה והאווירה המחתרתית שלו, שמראה את הצד המקומי והעצבני יותר של שיבויה.
+
+משאירים את ההמונים מאחור, אנו חוקרים את הרחובות האחוריים השקטים של שיבויה סנטר-גאי, שם איזקאיות נסתרות וברים קטנים חבויים בסמטאות צרות. נבקר גם ב-NAMBEI Yokocho מוארת בפנסים, סמטה נוסטלגית הלוכדת את הקסם של עידן Showa ומציעה הזדמנויות צילום נהדרות.` },
+
+  { id: 'asakusafood', date: '2026-12-12', start: '09:30', end: '12:30', approx: true, kind: 'freetour',
+    title: 'Asakusa Food Tour', short: 'Asakusa food tour', img: 'kaminarimon',
+    place: 'In front of Kaminarimon Gate (Thunder Gate), Asakusa, near the small police box', mapsQuery: 'Kaminarimon Gate Asakusa',
+    notes: 'The guide stands near the police box in front of the gate and sends a photo on the day. 5 minutes from Asakusa Station (Ginza Line / Toei Asakusa Line, Exit 1). Message the guide if you can\'t find them.' },
+
+  { id: 'tokyotower', date: '2026-12-12', start: '16:15', end: '18:15', approx: true, kind: 'freetour',
+    title: 'Tokyo Tower Free Tour: The Origin of the City', short: 'Tokyo Tower tour', img: 'tokyotower',
+    place: 'In front of the large Zojoji Daimon gate, across from the FamilyMart with the Subway, Exit A6 of Daimon Station', mapsQuery: 'Zojoji Daimon gate',
+    notes: 'Look for the orange flag.' },
+
+  { id: 'imperial', date: '2026-12-13', start: '09:00', end: '12:00', approx: true, kind: 'freetour',
+    title: 'Imperial Palace: Ginza Street & Right on Time for Tsukiji Fish Market', short: 'Imperial Palace', img: 'imperial',
+    place: 'Sakuradamon Gate, Chiyoda City, Tokyo, 100-0001', mapsQuery: 'Sakuradamon Gate Tokyo' },
+
+  { id: 'teamlab', date: '2026-12-14', start: '11:00', end: '14:00', approx: true, kind: 'tickets',
+    title: 'teamLab Borderless', short: 'teamLab', img: 'teamlab',
+    place: 'teamLab Borderless, Azabudai Hills', mapsQuery: 'teamLab Borderless Azabudai Hills',
+    todo: 'Tickets still need to be bought: $33 per person.',
+    link: { href: 'https://www.teamlab.art/e/tokyo/', label: 'teamLab site (tickets)' } },
+
+  { id: 'shinjuku', date: '2026-12-14', start: '19:30', end: '22:30', approx: true, kind: 'freetour',
+    title: 'Shinjuku After Dark: Izakaya, Golden Gai & Local Life', short: 'Shinjuku night', img: 'shinjuku',
+    place: 'In front of BLUE ELEPHANT, Shinjuku East Exit', mapsQuery: 'Blue Elephant Shinjuku East Exit' },
+
+  { id: 'kamakura', date: '2026-12-15', start: '08:15', end: '18:15', approx: true, kind: 'booking',
+    title: 'Day trip from Tokyo to Kamakura', short: 'Kama\u00ADkura', img: 'kamakura',
+    place: '1-chōme-8-8 Nishishinjuku, Shinjuku City, Tokyo 163-8799' },
+
+  { id: 'harajuku', date: '2026-12-16', start: '11:00', end: '13:30', approx: true, kind: 'freetour',
+    title: 'Shibuya & Harajuku: From the Modern to the Sacred', short: 'Hara\u00ADjuku', img: 'meiji',
+    place: 'Exit A8, Shibuya Station', mapsQuery: 'Shibuya Station Exit A8' },
+
+  { id: 'shimokita', date: '2026-12-17', start: '13:00', end: '15:00', approx: true, kind: 'freetour',
+    title: 'Hidden Tokyo: Shimokitazawa Free Tour', short: 'Shimo\u00ADkita', img: 'shimokita',
+    place: 'Shimokitazawa Station East Exit',
+    notes: 'The guide waits with a sign that says "Real Tokyo Vibes".' },
+
+  { id: 'nikko', date: '2026-12-18', start: '09:00', end: '19:00', approx: true, kind: 'booking',
+    title: 'Nikko Day Trip from Tokyo: Kegon Falls & Lake Chuzenji', short: 'Nikko', img: 'kegon',
+    place: 'Ginza Inz 2, right across the street from Tokyo Hands', mapsQuery: 'Ginza Inz 2 Tokyo' },
+
+  { id: 'asakusatrad', date: '2026-12-19', start: '10:30', end: '12:30', approx: true, kind: 'freetour',
+    title: 'Asakusa Tradition & Modernity Free Tour', short: 'Asakusa tour', img: 'sensoji',
+    place: 'Next to the Asakusa Tokyo Cruise pier, by the white cat statue', mapsQuery: 'Tokyo Cruise Asakusa pier',
+    notes: 'The guide holds a long antenna.' },
+];
+
+const TO_BOOK = [
+  { id: 'teamlab-t', title: 'teamLab Borderless tickets', sub: 'For Mon 14 Dec, 11:00 · $33 per person', img: 'teamlab', kind: 'tickets', event: 'teamlab' },
+  { id: 'sky', title: 'Shibuya Sky', sub: 'Shibuya Scramble Square · book tickets', img: 'scramble', kind: 'tickets',
+    mapsQuery: 'Shibuya Sky', link: { href: 'https://www.shibuya-scramble-square.com/sky/', label: 'Tickets' },
+    he: 'בניין חדש והגבוה ביותר ברובע. יש בו חנויות ומסעדות, אבל מגיעים למטרה אחת – המדרגות הנעות שצמודות לדופן הבניין השקופה, והתצפית הבלתי נשכחת על העיר מהן.' },
+];
+
+const RESTAURANTS = [
+  { title: 'Gyukatsu', sub: 'Breaded beef cutlet', img: 'tonkatsu', mapsQuery: 'Gyukatsu Motomura Tokyo' },
+  { title: 'Yoshinoya', sub: 'Beef bowl (gyudon) chain', img: 'gyudon', mapsQuery: 'Yoshinoya' },
+  { title: 'KADOMASU – The Square Burger', sub: 'The square burger', img: 'burger', mapsQuery: 'KADOMASU THE SQUARE BURGER Tokyo' },
+];
+
+const FOOD = [
+  { id: 'curry',   he: 'קארי',          en: 'Japanese curry', img: 'curry' },
+  { id: 'wagyu',   he: 'בשר ויאגו',     en: 'Wagyu beef',     img: 'wagyu' },
+  { id: 'tempura', he: 'טמפורה',        en: 'Tempura',        img: 'tempura' },
+  { id: 'tuna',    he: 'טונה',          en: 'Tuna (maguro)',  img: 'otoro' },
+  { id: 'burger',  he: 'המבורגר ריבוע', en: 'Square burger',  img: 'burger' },
+  { id: 'crepe',   he: 'קראפ',          en: 'Harajuku crepe', img: 'crepe' },
+  { id: 'karaage', he: 'פריי ציקן',     en: 'Fried chicken',  img: 'karaage' },
+  { id: 'pancake', he: 'פנקייק',        en: 'Pancakes',       img: 'pancake' },
+  { id: 'unagi',   he: 'צלופח',         en: 'Eel (unagi)',    img: 'unagi' },
+  { id: 'ramen',   he: 'ראמן',          en: 'Ramen',          img: 'ramen' },
+];
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const imgUrl = name => `images/${name}.jpg`;
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const DOW_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const parseISO = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+const toISO = dt => dt.toISOString().slice(0, 10);
+const addDays = (iso, n) => { const d = parseISO(iso); d.setUTCDate(d.getUTCDate() + n); return toISO(d); };
+const dow = iso => parseISO(iso).getUTCDay();
+const dnum = iso => parseISO(iso).getUTCDate();
+const mins = hhmm => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
+const dayIndex = iso => Math.round((parseISO(iso) - parseISO(TRIP_START)) / 864e5);
+const inTrip = iso => iso >= TRIP_START && iso <= TRIP_END;
+const eventsOn = iso => EVENTS.filter(e => e.date === iso).sort((a, b) => mins(a.start) - mins(b.start));
+const timeRange = e => `${e.start} – ${e.approx ? '~' : ''}${e.end}`;
+const mapsHref = e => e.maps || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.mapsQuery || e.place)}`;
+const dirHref = e => e.maps && e.maps.includes('/dir/') ? e.maps
+  : `https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=${encodeURIComponent(e.mapsQuery || e.place)}`;
+const TRIP_DAYS = Array.from({ length: dayIndex(TRIP_END) + 1 }, (_, i) => addDays(TRIP_START, i));
+
+function bookingLink(e) {
+  if (e.link) return e.link;
+  if (e.kind === 'freetour') return { href: `https://www.google.com/search?q=${encodeURIComponent('freetour.com ' + e.title)}`, label: 'Search for this tour' };
+  if (e.kind === 'booking') return { href: `https://www.google.com/search?q=${encodeURIComponent('"' + e.title + '"')}`, label: 'Find the booking page' };
+  return null;
+}
+
+// "Now" is always Tokyo time. ?today=2026-12-12&now=10:15 overrides it for testing.
+const params = new URLSearchParams(location.search);
+function tokyoNow() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  return { date: params.get('today') || `${p.year}-${p.month}-${p.day}`, time: params.get('now') || `${p.hour}:${p.minute}` };
+}
+// The day to open by default: today if it is a trip day, else the nearest end of the trip.
+function focusDay() {
+  const t = tokyoNow().date;
+  return t < TRIP_START ? TRIP_START : t > TRIP_END ? TRIP_END : t;
+}
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+
+const ICON = {
+  clock: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z"/></svg>',
+  pin: '<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>',
+  link: '<svg viewBox="0 0 24 24"><path d="M3.9 12a3.1 3.1 0 0 1 3.1-3.1h4V7H7a5 5 0 0 0 0 10h4v-1.9H7A3.1 3.1 0 0 1 3.9 12zM8 13h8v-2H8v2zm9-6h-4v1.9h4a3.1 3.1 0 0 1 0 6.2h-4V17h4a5 5 0 0 0 0-10z"/></svg>',
+  note: '<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>',
+  ticket: '<svg viewBox="0 0 24 24"><path d="M22 10V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v4a2 2 0 0 1 0 4v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4a2 2 0 0 1 0-4zm-9 7.5h-2v-2h2v2zm0-4.5h-2v-2h2v2zm0-4.5h-2v-2h2v2z"/></svg>',
+  warn: '<svg viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>',
+  close: '<svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>',
+  check: '<svg viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>',
+  left: '<svg viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>',
+  right: '<svg viewBox="0 0 24 24"><path d="M8.59 16.59 10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>',
+};
+
+// ---------------------------------------------------------------------------
+// 2-week grid
+// ---------------------------------------------------------------------------
+function renderGrid() {
+  const today = tokyoNow().date;
+  const cells = Array.from({ length: 14 }, (_, i) => {
+    const iso = addDays(GRID_START, i);
+    const trip = inTrip(iso);
+    const chips = eventsOn(iso).map(e => `
+      <div class="chip" style="--img:url('${imgUrl(e.img)}');--k:${KIND[e.kind].color}">
+        <span class="ct">${e.start}</span><span class="cn">${esc(e.short)}</span>
+      </div>`).join('');
+    return `<button class="cell${trip ? '' : ' out'}${iso === today ? ' today' : ''}" ${trip ? `data-day="${iso}"` : 'disabled'} aria-label="${DOW_LONG[dow(iso)]} ${dnum(iso)} December">
+      <span class="dnum">${dnum(iso)}</span>${i === 0 ? '<span class="mon">Dec</span>' : ''}
+      <div class="chips">${chips}</div>
+    </button>`;
+  }).join('');
+  $('#v-grid').innerHTML = `
+    <div class="wk">${DOW.map(d => `<div>${d.toUpperCase()}</div>`).join('')}</div>
+    <div class="grid">${cells}</div>
+    <div class="legend">${Object.values(KIND).map(k => `<span style="--k:${k.color}"><i></i>${k.label}</span>`).join('')}</div>`;
+}
+
+// ---------------------------------------------------------------------------
+// Day carousel
+// ---------------------------------------------------------------------------
+function renderDays() {
+  const today = tokyoNow().date;
+  const cards = TRIP_DAYS.map(iso => {
+    const evs = eventsOn(iso);
+    const heroImgs = (evs.length ? evs : [{ img: 'sensoji' }]).slice(0, 2)
+      .map(e => `<div class="hi" style="--img:url('${imgUrl(e.img)}')"></div>`).join('');
+    const rows = evs.length ? evs.map(e => `
+      <li><button class="erow" data-event="${e.id}" style="--k:${KIND[e.kind].color}">
+        <img src="${imgUrl(e.img)}" alt="" loading="lazy">
+        <div><div class="et">${timeRange(e)}</div><div class="en">${esc(e.title)}</div><div class="ek">${KIND[e.kind].label}${e.todo ? ' · to do' : ''}</div></div>
+      </button></li>`).join('') : '<li class="empty">Nothing planned yet. Free day!</li>';
+    return `<article class="card${iso === today ? ' today' : ''}" data-card="${iso}">
+      <button class="hero" data-day="${iso}" aria-label="Open ${DOW_LONG[dow(iso)]} ${dnum(iso)} December">${heroImgs}
+        <div class="hero-txt"><div class="dayno">DAY ${dayIndex(iso) + 1} OF ${TRIP_DAYS.length}${iso === today ? '<span class="badge">TODAY</span>' : ''}</div>
+        <div class="dname">${DOW_LONG[dow(iso)]}, ${dnum(iso)} Dec</div></div>
+      </button>
+      <ul class="elist">${rows}</ul>
+      <div class="card-foot"><button class="pill-btn" data-day="${iso}">Open day</button></div>
+    </article>`;
+  }).join('');
+  $('#v-days').innerHTML = `
+    <div class="car" id="car">${cards}</div>
+    <div class="car-nav">
+      <button class="arrow" id="carPrev" aria-label="Previous day">${ICON.left}</button>
+      ${TRIP_DAYS.map((d, i) => `<span class="dot" data-dot="${i}"></span>`).join('')}
+      <button class="arrow" id="carNext" aria-label="Next day">${ICON.right}</button>
+    </div>`;
+  const car = $('#car');
+  car.addEventListener('scroll', () => requestAnimationFrame(syncDots), { passive: true });
+  $('#carPrev').onclick = () => scrollCar(carIndex() - 1, true);
+  $('#carNext').onclick = () => scrollCar(carIndex() + 1, true);
+}
+let carDay = null; // last day the carousel was on
+function carIndex() {
+  const car = $('#car');
+  return car ? Math.round(car.scrollLeft / (car.firstElementChild.offsetWidth + 12)) : 0;
+}
+function scrollCar(i, smooth) {
+  const car = $('#car');
+  i = Math.max(0, Math.min(TRIP_DAYS.length - 1, i));
+  car.scrollTo({ left: i * (car.firstElementChild.offsetWidth + 12), behavior: smooth ? 'smooth' : 'instant' });
+  carDay = TRIP_DAYS[i];
+  syncDots();
+}
+function syncDots() {
+  const i = carIndex();
+  carDay = TRIP_DAYS[i];
+  document.querySelectorAll('.car-nav .dot').forEach((d, j) => d.classList.toggle('on', i === j));
+  if (currentView === 'days') setTitle(`${DOW_LONG[dow(carDay)]}, ${dnum(carDay)} Dec`, `Day ${i + 1}`);
+}
+
+// ---------------------------------------------------------------------------
+// Day view (hours), like the Google Calendar day view
+// ---------------------------------------------------------------------------
+const H_START = 7, H_END = 24;
+let shownDay = null;
+
+function layoutColumns(evs) {
+  // Overlapping events share the width, side by side.
+  const placed = [];
+  evs.forEach(e => {
+    const s = mins(e.start), en = mins(e.end);
+    const clash = placed.filter(p => s < p.en && en > p.s);
+    const used = new Set(clash.map(p => p.col));
+    let col = 0; while (used.has(col)) col++;
+    placed.push({ e, s, en, col });
+  });
+  placed.forEach(p => {
+    const group = placed.filter(q => p.s < q.en && p.en > q.s);
+    p.cols = Math.max(...group.map(q => q.col)) + 1;
+  });
+  return placed;
+}
+
+function renderDay(iso, dir) {
+  const today = tokyoNow().date;
+  const hourPx = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hour'));
+  const evs = eventsOn(iso);
+  const strip = TRIP_DAYS.map(d => `
+    <button class="sp${d === iso ? ' sel' : ''}${d === today ? ' today' : ''}" data-goto="${d}" aria-label="${DOW_LONG[dow(d)]} ${dnum(d)}">
+      <span class="sw">${DOW[dow(d)][0]}</span><span class="sd">${dnum(d)}</span>
+      <span class="sx">${eventsOn(d).map(e => `<i style="--k:${KIND[e.kind].color}"></i>`).join('')}</span>
+    </button>`).join('');
+  const hours = Array.from({ length: H_END - H_START }, (_, i) => {
+    const h = H_START + i;
+    return `<div class="hr" style="top:${i * hourPx}px"><span>${h === 12 ? '12 PM' : h > 12 ? `${h - 12} PM` : `${h} AM`}</span></div>`;
+  }).join('');
+  const blocks = layoutColumns(evs).map(({ e, s, en, col, cols }) => {
+    const top = (s / 60 - H_START) * hourPx;
+    const height = Math.max(28, ((en - s) / 60) * hourPx - 2);
+    const left = `calc(58px + (100% - 66px) * ${col / cols})`;
+    const width = `calc((100% - 66px) / ${cols} - 2px)`;
+    return `<button class="ev${height < 70 ? ' short' : ''}" data-event="${e.id}"
+      style="top:${top}px;height:${height}px;left:${left};width:${width};--img:url('${imgUrl(e.img)}');--k:${KIND[e.kind].color}">
+      <div class="ev-h">${esc(e.title)}</div>
+      <div class="ev-t">${timeRange(e)}${e.place ? ' · ' + esc(e.place.split(/[,·]/)[0]) : ''}</div>
+      <div class="ev-k">${KIND[e.kind].label}${e.todo ? ' · to do' : ''}</div>
+    </button>`;
+  }).join('');
+  let nowLine = '';
+  if (iso === today) {
+    const t = mins(tokyoNow().time) / 60;
+    if (t >= H_START && t <= H_END) nowLine = `<div class="now" style="top:${(t - H_START) * hourPx}px"></div>`;
+  }
+  $('#v-day').innerHTML = `
+    <div class="strip" id="strip">${strip}</div>
+    <div class="dtitle"><b>${DOW_LONG[dow(iso)]}, ${dnum(iso)} December</b><span>Day ${dayIndex(iso) + 1} · ${evs.length || 'no'} event${evs.length === 1 ? '' : 's'}</span></div>
+    <div class="tl-wrap" id="tlwrap"><div class="tl${dir ? ' slide-' + dir : ''}" style="height:${(H_END - H_START) * hourPx}px">${hours}${blocks}${nowLine}</div></div>`;
+
+  const sel = $('#strip .sel');
+  $('#strip').scrollLeft = sel.offsetLeft - $('#strip').clientWidth / 2 + sel.offsetWidth / 2;
+  // Scroll the timeline to the current time on today, else to just before the first event.
+  const wrap = $('#tlwrap');
+  const anchor = iso === today && nowLine ? mins(tokyoNow().time) / 60 - 1.5 : evs.length ? mins(evs[0].start) / 60 - 1 : 8;
+  wrap.scrollTop = Math.max(0, (anchor - H_START) * hourPx);
+  shownDay = iso;
+  carDay = iso;
+  setTitle(`${dnum(iso)} Dec`, DOW_LONG[dow(iso)]);
+  attachSwipe(wrap, iso);
+}
+
+function attachSwipe(el, iso) {
+  let x0 = null, y0 = null;
+  el.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  el.addEventListener('touchend', e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const next = addDays(iso, dx < 0 ? 1 : -1);
+    if (inTrip(next)) go(`#/day/${next}`, true, dx < 0 ? 'l' : 'r');
+  }, { passive: true });
+}
+
+// ---------------------------------------------------------------------------
+// Eat & book
+// ---------------------------------------------------------------------------
+function renderMore() {
+  const eaten = store.get('jp-eaten', []);
+  const mapBtn = q => `<a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}" target="_blank" rel="noopener">Map</a>`;
+  $('#v-more').innerHTML = `<div class="more">
+    <h2>Still to book</h2>
+    ${TO_BOOK.map(b => `
+      <div class="lcard" style="--k:${KIND[b.kind].color}">
+        <img src="${imgUrl(b.img)}" alt="">
+        <div class="lb"><div class="lt">${esc(b.title)}</div><div class="ls">${esc(b.sub)}</div>
+          ${b.he ? `<div class="he" dir="auto">${esc(b.he)}</div>` : ''}
+          <div class="la">
+            ${b.event ? `<button class="mini-btn" data-event="${b.event}">Details</button>` : ''}
+            ${b.link ? `<a class="mini-btn" href="${b.link.href}" target="_blank" rel="noopener">${esc(b.link.label)}</a>` : ''}
+            ${b.mapsQuery ? mapBtn(b.mapsQuery) : ''}
+          </div></div>
+      </div>`).join('')}
+    <h2>Restaurants to try</h2>
+    ${RESTAURANTS.map(r => `
+      <div class="lcard"><img src="${imgUrl(r.img)}" alt="">
+        <div class="lb"><div class="lt">${esc(r.title)}</div><div class="ls">${esc(r.sub)}</div><div class="la">${mapBtn(r.mapsQuery)}</div></div>
+      </div>`).join('')}
+    <h2>Food to eat in Japan</h2>
+    <div class="food">${FOOD.map(f => `
+      <button class="ft${eaten.includes(f.id) ? ' done' : ''}" data-food="${f.id}" style="--img:url('${imgUrl(f.img)}')" aria-pressed="${eaten.includes(f.id)}">
+        <span class="chk">${ICON.check}</span><span class="fh" dir="rtl">${esc(f.he)}</span><span class="fe">${esc(f.en)}</span>
+      </button>`).join('')}</div>
+    <p class="note">Tap a dish once you've eaten it.</p>
+    <h2>Useful</h2>
+    <div class="lcard"><div class="lb" style="padding-left:16px">
+      <div class="lt">Visit Japan Web (entry QR)</div><div class="ls">Immigration and customs QR codes</div>
+      <div class="la"><a class="mini-btn" href="https://www.vjw.digital.go.jp/main/#/vjwpic026" target="_blank" rel="noopener">Open</a></div>
+    </div></div>
+    <p class="note">Photos: Wikimedia Commons contributors, CC licences. <a href="CREDITS.md" target="_blank" rel="noopener">Credits</a></p>
+  </div>`;
+}
+
+// ---------------------------------------------------------------------------
+// Event details sheet
+// ---------------------------------------------------------------------------
+function openSheet(id) {
+  const e = EVENTS.find(x => x.id === id);
+  if (!e) return;
+  const k = KIND[e.kind];
+  const bl = bookingLink(e);
+  $('#sheet').innerHTML = `
+    <div class="sh-hero" style="--img:url('${imgUrl(e.img)}');--k:${k.color}">
+      <div class="grab"></div>
+      <button class="sh-close" id="shClose" aria-label="Close">${ICON.close}</button>
+      <div class="sh-head"><span class="tag" style="--k:${k.color}">${k.label}</span><h2>${esc(e.title)}</h2></div>
+    </div>
+    <div class="sh-body">
+      <div class="row">${ICON.clock}<div class="rt">${DOW_LONG[dow(e.date)]}, ${dnum(e.date)} December<div class="rs">${timeRange(e)} · Tokyo time${e.approx ? ' · end time is an estimate' : ''}</div></div></div>
+      ${e.todo ? `<div class="row" style="color:var(--red)">${ICON.warn}<div class="rt"><b>${esc(e.todo)}</b></div></div>` : ''}
+      ${e.place ? `<div class="row">${ICON.pin}<div class="rt">${esc(e.place)}<div class="rs">Meeting point</div></div></div>` : ''}
+      <div class="big-acts">
+        <a class="primary" href="${mapsHref(e)}" target="_blank" rel="noopener">Open in Maps</a>
+        <a class="secondary" href="${dirHref(e)}" target="_blank" rel="noopener">Directions</a>
+      </div>
+      <hr>
+      ${e.ref ? `<div class="row">${ICON.ticket}<div class="rt">Reservation ID <b>${esc(e.ref)}</b></div></div>` : ''}
+      ${bl ? `<div class="row">${ICON.link}<div class="rt"><a href="${bl.href}" target="_blank" rel="noopener">${esc(bl.label)}</a><div class="rs">${e.kind === 'freetour' ? 'Free tour: tip the guide at the end' : e.kind === 'booking' ? 'Booked tour' : ''}</div></div></div>` : ''}
+      ${e.notes ? `<div class="row">${ICON.note}<div class="rt">${esc(e.notes)}</div></div>` : ''}
+      ${e.he ? `<div class="row">${ICON.note}<div class="rt" dir="rtl" style="white-space:pre-line">${esc(e.he)}</div></div>` : ''}
+    </div>`;
+  $('#sheet').classList.add('on');
+  $('#scrim').classList.add('on');
+  $('#shClose').onclick = () => history.back();
+  $('.sh-body').scrollTop = 0;
+}
+function closeSheet() {
+  $('#sheet').classList.remove('on');
+  $('#scrim').classList.remove('on');
+}
+
+// ---------------------------------------------------------------------------
+// Routing: #/grid, #/days, #/day/YYYY-MM-DD, #/more, and /e/<id> on top of any
+// of them for the event sheet, so the phone's back button closes things.
+// ---------------------------------------------------------------------------
+let currentView = null;
+let listView = 'grid'; // the grid or carousel the day view was opened from
+let slideDir = null;
+function setTitle(main, sub) { $('#title').innerHTML = `${esc(main)}${sub ? `<small>${esc(sub)}</small>` : ''}`; }
+
+function go(hash, replace, dir) {
+  slideDir = dir || null;
+  if (replace) { history.replaceState(null, '', hash); route(); }
+  else location.hash = hash;
+}
+
+function show(view) {
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + view));
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === (view === 'day' ? listView : view)));
+  $('#backBtn').hidden = view !== 'day';
+  if (view === 'grid' || view === 'days') listView = view;
+  currentView = view;
+}
+
+function route() {
+  const parts = (location.hash || '#/grid').slice(2).split('/');
+  const evIdx = parts.indexOf('e');
+  const eventId = evIdx >= 0 ? parts[evIdx + 1] : null;
+  const base = evIdx >= 0 ? parts.slice(0, evIdx) : parts;
+  const [view, arg] = base;
+
+  if (view === 'day' && inTrip(arg || '')) {
+    if (currentView !== 'day' || shownDay !== arg) { show('day'); renderDay(arg, slideDir); }
+  } else if (view === 'days') {
+    if (currentView !== 'days') { show('days'); scrollCar(dayIndex(carDay || focusDay()), false); }
+  } else if (view === 'more') {
+    if (currentView !== 'more') { show('more'); renderMore(); setTitle('Eat & book'); }
+  } else if (currentView !== 'grid') {
+    show('grid'); renderGrid(); setTitle('December 2026', 'Japan');
+  }
+  slideDir = null;
+  eventId ? openSheet(eventId) : closeSheet();
+}
+
+function baseHash() { const h = location.hash || '#/grid'; const i = h.indexOf('/e/'); return i >= 0 ? h.slice(0, i) : h; }
+
+document.addEventListener('click', ev => {
+  const t = ev.target.closest('[data-event],[data-day],[data-goto],[data-tab],[data-food]');
+  if (!t) return;
+  if (t.dataset.event) { ev.stopPropagation(); go(`${baseHash()}/e/${t.dataset.event}`); }
+  else if (t.dataset.day) go(`#/day/${t.dataset.day}`);
+  else if (t.dataset.goto) go(`#/day/${t.dataset.goto}`, true, t.dataset.goto > shownDay ? 'l' : 'r');
+  else if (t.dataset.tab) go(`#/${t.dataset.tab}`, true);
+  else if (t.dataset.food) {
+    const eaten = new Set(store.get('jp-eaten', []));
+    eaten.has(t.dataset.food) ? eaten.delete(t.dataset.food) : eaten.add(t.dataset.food);
+    store.set('jp-eaten', [...eaten]);
+    t.classList.toggle('done'); t.setAttribute('aria-pressed', eaten.has(t.dataset.food));
+  }
+});
+$('#scrim').onclick = () => history.back();
+$('#backBtn').onclick = () => go(`#/${listView}`, true);
+$('#todayBtn').onclick = () => go(`#/day/${focusDay()}`, currentView === 'day');
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('#sheet').classList.contains('on')) history.back();
+  if (currentView === 'day' && !$('#sheet').classList.contains('on') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+    const next = addDays(shownDay, e.key === 'ArrowRight' ? 1 : -1);
+    if (inTrip(next)) go(`#/day/${next}`, true, e.key === 'ArrowRight' ? 'l' : 'r');
+  }
+});
+window.addEventListener('hashchange', route);
+
+// Keep the red "now" line moving while the day view of today is visible.
+setInterval(() => {
+  if (document.hidden || currentView !== 'day' || shownDay !== tokyoNow().date) return;
+  const line = $('.now'); if (!line) return;
+  const hourPx = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hour'));
+  line.style.top = `${(mins(tokyoNow().time) / 60 - H_START) * hourPx}px`;
+}, 60000);
+
+$('#todayNum').textContent = dnum(focusDay());
+renderDays();
+carDay = focusDay();
+if (!location.hash) history.replaceState(null, '', '#/grid');
+route();
+</script>
+</body>
+</html>
