@@ -71,9 +71,9 @@ main { flex: 1; position: relative; overflow: hidden; }
 /* ---------- 2-week grid ---------- */
 .wk { display: grid; grid-template-columns: repeat(7, 1fr); flex: none; border-bottom: 1px solid var(--line); }
 .wk div { text-align: center; font-size: 11px; font-weight: 500; color: var(--muted); padding: 4px 0 6px; letter-spacing: .3px; }
-.grid { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); grid-template-rows: repeat(2, 1fr); min-height: 0; }
+.grid { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: 47%; min-height: 0; overflow-y: auto; scroll-snap-type: y proximity; overscroll-behavior: contain; }
 .cell {
-  border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  scroll-snap-align: start; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
   display: flex; flex-direction: column; align-items: stretch; padding: 4px 2px 3px; min-width: 0; min-height: 0; text-align: left;
 }
 .cell:nth-child(7n) { border-right: 0; }
@@ -172,6 +172,9 @@ main { flex: 1; position: relative; overflow: hidden; }
 .ev-k { margin-top: auto; align-self: flex-start; font-size: 10px; font-weight: 700; letter-spacing: .4px; background: var(--k); border-radius: 6px; padding: 2px 6px; text-transform: uppercase; }
 .ev.short .ev-h { -webkit-line-clamp: 1; font-size: 13px; }
 .ev.short .ev-k { display: none; }
+.ev.tiny { padding: 3px 10px 3px 12px; justify-content: center; }
+.ev.tiny .ev-h { -webkit-line-clamp: 1; font-size: 12px; }
+.ev.tiny .ev-t, .ev.tiny .ev-k { display: none; }
 .now { position: absolute; left: 52px; right: 0; height: 2px; background: var(--red); z-index: 3; pointer-events: none; }
 .now::before { content: ""; position: absolute; left: -6px; top: -5px; width: 12px; height: 12px; border-radius: 50%; background: var(--red); }
 
@@ -271,12 +274,14 @@ main { flex: 1; position: relative; overflow: hidden; }
 
 <script>
 // ---------------------------------------------------------------------------
-// Trip data, from the trip doc. Times are Tokyo time. "approx" means the doc
-// gave only a start time, so the end is an estimate.
+// Trip data, from the trip doc. Times are local wherever the event happens
+// (Israel, Abu Dhabi or Tokyo). "approx" means the doc gave only a start time,
+// so the end is an estimate. An overnight event has an endDate, and shows on
+// its end day from contStart (its departure in that day's local time).
 // ---------------------------------------------------------------------------
-const TRIP_START = '2026-12-07';
-const TRIP_END = '2026-12-19';
-const GRID_START = '2026-12-06'; // Sunday, so the grid is exactly 2 x 7
+const TRIP_START = '2026-12-06';
+const TRIP_END = '2026-12-21';
+const GRID_START = '2026-12-06'; // the Sunday on or before TRIP_START, so the grid is full weeks
 
 const KIND = {
   booking:     { label: 'Booking',        color: '#039be5' },
@@ -284,9 +289,20 @@ const KIND = {
   reservation: { label: 'Reservation',    color: '#f4511e' },
   tickets:     { label: 'Buy tickets',    color: '#8e24aa' },
   food:        { label: 'Food',           color: '#e67c73' },
+  flight:      { label: 'Flight',         color: '#3f51b5' },
 };
 
 const EVENTS = [
+  { id: 'ey594', date: '2026-12-06', start: '14:10', end: '19:10', kind: 'flight', flight: 'EY594', from: 'TLV', to: 'AUH',
+    title: 'EY594 Tel Aviv → Abu Dhabi', short: 'EY594 → AUH', img: 'a321',
+    place: 'Ben Gurion Airport (TLV), Terminal 3', mapsQuery: 'Ben Gurion Airport Terminal 3',
+    notes: 'Departs 14:10 Israel time, lands 19:10 Abu Dhabi time (3 hours, Airbus A321). Then 3 hours 10 minutes to connect to EY800.' },
+
+  { id: 'ey800', date: '2026-12-06', start: '22:20', endDate: '2026-12-07', contStart: '03:20', end: '13:15', kind: 'flight', flight: 'EY800', from: 'AUH', to: 'NRT',
+    title: 'EY800 Abu Dhabi → Tokyo Narita', short: 'EY800 → Tokyo', contShort: 'Land Narita', img: 'a380',
+    place: 'Zayed International Airport (AUH), Abu Dhabi', mapsQuery: 'Zayed International Airport Abu Dhabi',
+    notes: 'Departs 22:20 Abu Dhabi time, lands 13:15 Tokyo time the next day (about 10 hours, Airbus A380). The trip doc said 21:05; 22:20 is the published schedule for this date, so check the booking.' },
+
   { id: 'maguro', date: '2026-12-07', start: '19:30', end: '21:00', approx: true, kind: 'food',
     title: 'Maguro Mart', short: 'Maguro Mart', img: 'maguro',
     place: 'Maguro Mart', maps: 'https://maps.app.goo.gl/eCHxY7iPqBke6Snn6',
@@ -377,6 +393,16 @@ const EVENTS = [
     title: 'Asakusa Tradition & Modernity Free Tour', short: 'Asakusa tour', img: 'sensoji',
     place: 'Next to the Asakusa Tokyo Cruise pier, by the white cat statue', mapsQuery: 'Tokyo Cruise Asakusa pier',
     notes: 'The guide holds a long antenna.' },
+
+  { id: 'ey801', date: '2026-12-20', start: '18:00', endDate: '2026-12-21', contStart: '00:00', end: '00:20', kind: 'flight', flight: 'EY801', from: 'NRT', to: 'AUH',
+    title: 'EY801 Tokyo Narita → Abu Dhabi', short: 'EY801 → AUH', contShort: 'Land AUH', img: 'a380',
+    place: 'Narita International Airport (NRT)', mapsQuery: 'Narita International Airport',
+    notes: 'Departs 18:00 Tokyo time, lands 00:20 Abu Dhabi time just after midnight (about 11 hours 20 minutes). The trip doc said 17:20; Etihad\'s schedule from 15 December (Airbus A350-1000) is 18:00 → 00:20, so check the booking.' },
+
+  { id: 'ey609', date: '2026-12-21', start: '02:45', end: '04:35', kind: 'flight', flight: 'EY609', from: 'AUH', to: 'TLV',
+    title: 'EY609 Abu Dhabi → Tel Aviv', short: 'EY609 → TLV', img: 'a321',
+    place: 'Zayed International Airport (AUH), Abu Dhabi', mapsQuery: 'Zayed International Airport Abu Dhabi',
+    notes: 'Departs 02:45 Abu Dhabi time, lands 04:35 Israel time (Airbus A321). 2 hours 25 minutes to connect after EY801.' },
 ];
 
 const TO_BOOK = [
@@ -421,8 +447,14 @@ const dnum = iso => parseISO(iso).getUTCDate();
 const mins = hhmm => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
 const dayIndex = iso => Math.round((parseISO(iso) - parseISO(TRIP_START)) / 864e5);
 const inTrip = iso => iso >= TRIP_START && iso <= TRIP_END;
-const eventsOn = iso => EVENTS.filter(e => e.date === iso).sort((a, b) => mins(a.start) - mins(b.start));
-const timeRange = e => `${e.start} – ${e.approx ? '~' : ''}${e.end}`;
+// The part of each event that falls on this day: segStart / segEnd place it on the hour grid.
+const eventsOn = iso => EVENTS.flatMap(e =>
+  e.date === iso ? [{ ...e, segStart: e.start, segEnd: e.endDate ? '24:00' : e.end }]
+  : e.endDate === iso ? [{ ...e, segStart: e.contStart || '00:00', segEnd: e.end, cont: true }]
+  : []).sort((a, b) => mins(a.segStart) - mins(b.segStart));
+const timeRange = e => e.from
+  ? `${e.start} ${e.from} → ${e.end} ${e.to}${e.endDate ? ' (+1)' : ''}`
+  : `${e.start} – ${e.approx ? '~' : ''}${e.end}`;
 const mapsHref = e => e.maps || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.mapsQuery || e.place)}`;
 const dirHref = e => e.maps && e.maps.includes('/dir/') ? e.maps
   : `https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=${encodeURIComponent(e.mapsQuery || e.place)}`;
@@ -430,22 +462,22 @@ const TRIP_DAYS = Array.from({ length: dayIndex(TRIP_END) + 1 }, (_, i) => addDa
 
 function bookingLink(e) {
   if (e.link) return e.link;
+  if (e.kind === 'flight') return { href: `https://www.flightradar24.com/data/flights/${e.flight.toLowerCase()}`, label: 'Live flight status' };
   if (e.kind === 'freetour') return { href: `https://www.google.com/search?q=${encodeURIComponent('freetour.com ' + e.title)}`, label: 'Search for this tour' };
   if (e.kind === 'booking') return { href: `https://www.google.com/search?q=${encodeURIComponent('"' + e.title + '"')}`, label: 'Find the booking page' };
   return null;
 }
 
-// "Now" is always Tokyo time. ?today=2026-12-12&now=10:15 overrides it for testing.
+// "Now" is the phone's own clock, which follows the local time zone while travelling.
+// ?today=2026-12-12&now=10:15 overrides it for testing.
 const params = new URLSearchParams(location.search);
-function tokyoNow() {
-  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
-  }).formatToParts(new Date()).map(x => [x.type, x.value]));
-  return { date: params.get('today') || `${p.year}-${p.month}-${p.day}`, time: params.get('now') || `${p.hour}:${p.minute}` };
+function localNow() {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return { date: params.get('today') || `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`, time: params.get('now') || `${p(d.getHours())}:${p(d.getMinutes())}` };
 }
 // The day to open by default: today if it is a trip day, else the nearest end of the trip.
 function focusDay() {
-  const t = tokyoNow().date;
+  const t = localNow().date;
   return t < TRIP_START ? TRIP_START : t > TRIP_END ? TRIP_END : t;
 }
 
@@ -471,13 +503,14 @@ const ICON = {
 // 2-week grid
 // ---------------------------------------------------------------------------
 function renderGrid() {
-  const today = tokyoNow().date;
-  const cells = Array.from({ length: 14 }, (_, i) => {
+  const today = localNow().date;
+  const weeks = Math.ceil((Math.round((parseISO(TRIP_END) - parseISO(GRID_START)) / 864e5) + 1) / 7);
+  const cells = Array.from({ length: weeks * 7 }, (_, i) => {
     const iso = addDays(GRID_START, i);
     const trip = inTrip(iso);
     const chips = eventsOn(iso).map(e => `
       <div class="chip" style="--img:url('${imgUrl(e.img)}');--k:${KIND[e.kind].color}">
-        <span class="ct">${e.start}</span><span class="cn">${esc(e.short)}</span>
+        <span class="ct">${e.cont ? e.end : e.start}</span><span class="cn">${esc(e.cont ? e.contShort : e.short)}</span>
       </div>`).join('');
     return `<button class="cell${trip ? '' : ' out'}${iso === today ? ' today' : ''}" ${trip ? `data-day="${iso}"` : 'disabled'} aria-label="${DOW_LONG[dow(iso)]} ${dnum(iso)} December">
       <span class="dnum">${dnum(iso)}</span>${i === 0 ? '<span class="mon">Dec</span>' : ''}
@@ -494,7 +527,7 @@ function renderGrid() {
 // Day carousel
 // ---------------------------------------------------------------------------
 function renderDays() {
-  const today = tokyoNow().date;
+  const today = localNow().date;
   const cards = TRIP_DAYS.map(iso => {
     const evs = eventsOn(iso);
     const heroImgs = (evs.length ? evs : [{ img: 'sensoji' }]).slice(0, 2)
@@ -502,7 +535,7 @@ function renderDays() {
     const rows = evs.length ? evs.map(e => `
       <li><button class="erow" data-event="${e.id}" style="--k:${KIND[e.kind].color}">
         <img src="${imgUrl(e.img)}" alt="" loading="lazy">
-        <div><div class="et">${timeRange(e)}</div><div class="en">${esc(e.title)}</div><div class="ek">${KIND[e.kind].label}${e.todo ? ' · to do' : ''}</div></div>
+        <div><div class="et">${timeRange(e)}</div><div class="en">${esc(e.title)}</div><div class="ek">${KIND[e.kind].label}${e.cont ? ' · landing' : ''}${e.todo ? ' · to do' : ''}</div></div>
       </button></li>`).join('') : '<li class="empty">Nothing planned yet. Free day!</li>';
     return `<article class="card${iso === today ? ' today' : ''}" data-card="${iso}">
       <button class="hero" data-day="${iso}" aria-label="Open ${DOW_LONG[dow(iso)]} ${dnum(iso)} December">${heroImgs}
@@ -547,14 +580,15 @@ function syncDots() {
 // ---------------------------------------------------------------------------
 // Day view (hours), like the Google Calendar day view
 // ---------------------------------------------------------------------------
-const H_START = 7, H_END = 24;
+const H_END = 24;
+let H_START = 7; // moves earlier on a day with an event before 7:00
 let shownDay = null;
 
 function layoutColumns(evs) {
   // Overlapping events share the width, side by side.
   const placed = [];
   evs.forEach(e => {
-    const s = mins(e.start), en = mins(e.end);
+    const s = mins(e.segStart), en = mins(e.segEnd);
     const clash = placed.filter(p => s < p.en && en > p.s);
     const used = new Set(clash.map(p => p.col));
     let col = 0; while (used.has(col)) col++;
@@ -568,9 +602,10 @@ function layoutColumns(evs) {
 }
 
 function renderDay(iso, dir) {
-  const today = tokyoNow().date;
+  const today = localNow().date;
   const hourPx = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hour'));
   const evs = eventsOn(iso);
+  H_START = Math.min(7, ...evs.map(e => Math.floor(mins(e.segStart) / 60)));
   const strip = TRIP_DAYS.map(d => `
     <button class="sp${d === iso ? ' sel' : ''}${d === today ? ' today' : ''}" data-goto="${d}" aria-label="${DOW_LONG[dow(d)]} ${dnum(d)}">
       <span class="sw">${DOW[dow(d)][0]}</span><span class="sd">${dnum(d)}</span>
@@ -585,16 +620,16 @@ function renderDay(iso, dir) {
     const height = Math.max(28, ((en - s) / 60) * hourPx - 2);
     const left = `calc(58px + (100% - 66px) * ${col / cols})`;
     const width = `calc((100% - 66px) / ${cols} - 2px)`;
-    return `<button class="ev${height < 70 ? ' short' : ''}" data-event="${e.id}"
+    return `<button class="ev${height < 44 ? ' tiny' : height < 70 ? ' short' : ''}" data-event="${e.id}"
       style="top:${top}px;height:${height}px;left:${left};width:${width};--img:url('${imgUrl(e.img)}');--k:${KIND[e.kind].color}">
       <div class="ev-h">${esc(e.title)}</div>
       <div class="ev-t">${timeRange(e)}${e.place ? ' · ' + esc(e.place.split(/[,·]/)[0]) : ''}</div>
-      <div class="ev-k">${KIND[e.kind].label}${e.todo ? ' · to do' : ''}</div>
+      <div class="ev-k">${KIND[e.kind].label}${e.cont ? ' · landing' : ''}${e.todo ? ' · to do' : ''}</div>
     </button>`;
   }).join('');
   let nowLine = '';
   if (iso === today) {
-    const t = mins(tokyoNow().time) / 60;
+    const t = mins(localNow().time) / 60;
     if (t >= H_START && t <= H_END) nowLine = `<div class="now" style="top:${(t - H_START) * hourPx}px"></div>`;
   }
   $('#v-day').innerHTML = `
@@ -606,7 +641,7 @@ function renderDay(iso, dir) {
   $('#strip').scrollLeft = sel.offsetLeft - $('#strip').clientWidth / 2 + sel.offsetWidth / 2;
   // Scroll the timeline to the current time on today, else to just before the first event.
   const wrap = $('#tlwrap');
-  const anchor = iso === today && nowLine ? mins(tokyoNow().time) / 60 - 1.5 : evs.length ? mins(evs[0].start) / 60 - 1 : 8;
+  const anchor = iso === today && nowLine ? mins(localNow().time) / 60 - 1.5 : evs.length ? mins(evs[0].segStart) / 60 - 1 : 8;
   wrap.scrollTop = Math.max(0, (anchor - H_START) * hourPx);
   shownDay = iso;
   carDay = iso;
@@ -681,9 +716,9 @@ function openSheet(id) {
       <div class="sh-head"><span class="tag" style="--k:${k.color}">${k.label}</span><h2>${esc(e.title)}</h2></div>
     </div>
     <div class="sh-body">
-      <div class="row">${ICON.clock}<div class="rt">${DOW_LONG[dow(e.date)]}, ${dnum(e.date)} December<div class="rs">${timeRange(e)} · Tokyo time${e.approx ? ' · end time is an estimate' : ''}</div></div></div>
+      <div class="row">${ICON.clock}<div class="rt">${DOW_LONG[dow(e.date)]}, ${dnum(e.date)} December${e.endDate ? ` → ${DOW_LONG[dow(e.endDate)]}, ${dnum(e.endDate)}` : ''}<div class="rs">${timeRange(e)} · local time${e.approx ? ' · end time is an estimate' : ''}</div></div></div>
       ${e.todo ? `<div class="row" style="color:var(--red)">${ICON.warn}<div class="rt"><b>${esc(e.todo)}</b></div></div>` : ''}
-      ${e.place ? `<div class="row">${ICON.pin}<div class="rt">${esc(e.place)}<div class="rs">Meeting point</div></div></div>` : ''}
+      ${e.place ? `<div class="row">${ICON.pin}<div class="rt">${esc(e.place)}<div class="rs">${e.kind === 'flight' ? 'Departure airport' : 'Meeting point'}</div></div></div>` : ''}
       <div class="big-acts">
         <a class="primary" href="${mapsHref(e)}" target="_blank" rel="noopener">Open in Maps</a>
         <a class="secondary" href="${dirHref(e)}" target="_blank" rel="noopener">Directions</a>
@@ -777,10 +812,10 @@ window.addEventListener('hashchange', route);
 
 // Keep the red "now" line moving while the day view of today is visible.
 setInterval(() => {
-  if (document.hidden || currentView !== 'day' || shownDay !== tokyoNow().date) return;
+  if (document.hidden || currentView !== 'day' || shownDay !== localNow().date) return;
   const line = $('.now'); if (!line) return;
   const hourPx = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hour'));
-  line.style.top = `${(mins(tokyoNow().time) / 60 - H_START) * hourPx}px`;
+  line.style.top = `${(mins(localNow().time) / 60 - H_START) * hourPx}px`;
 }, 60000);
 
 $('#todayNum').textContent = dnum(focusDay());

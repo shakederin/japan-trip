@@ -1,8 +1,12 @@
 # Japan trip calendar
 
-A single-page, mobile-first calendar for our Japan trip (7–19 December 2026). It is one file, `index.html`, with plain HTML, CSS and JavaScript. There is no build step, no framework and no dependencies. Photos live in `images/`.
+A single-page, mobile-first calendar for our Japan trip (6–21 December 2026, flights included). It is one file, `index.html`, with plain HTML, CSS and JavaScript. There is no build step, no framework and no dependencies. Photos live in `images/`.
 
 It is deployed with GitHub Pages from the `main` branch root. **Every push to `main` goes live in about a minute.** There is nothing else to run.
+
+## Commit and push straight to `main`
+
+This repo has one branch, `main`. When a requested change is done, commit it and push it to `main` yourself, without asking first. Pushing to `main` is how the site updates. Do not create a branch and do not open a pull request. If you started on another branch, put the commit on `main` and push `main`. After pushing, give the site link: https://shakederin.github.io/japan-trip/ (it updates within about a minute).
 
 ## This repo and the site are public
 
@@ -14,16 +18,18 @@ All content is in the data block near the top of the `<script>` in `index.html`:
 
 - `EVENTS`: one object per calendar event.
   - `id`: unique, lowercase, no spaces.
-  - `date`: `YYYY-MM-DD`. `start` / `end`: `HH:MM`, 24-hour, Tokyo time.
+  - `date`: `YYYY-MM-DD`. `start` / `end`: `HH:MM`, 24-hour, in local time wherever the event happens (Israel, Abu Dhabi or Tokyo).
   - `approx: true` when the end time is a guess. It is shown with `~`.
-  - `kind`: `booking`, `freetour`, `reservation`, `tickets` or `food`. This sets the colour and label.
-  - `title`: the full name. `short`: 1–2 short words for the tiny grid tile. Use `­` (a soft hyphen) inside a word of 8 or more letters, e.g. `'Kama­kura'`.
+  - `kind`: `booking`, `freetour`, `reservation`, `tickets`, `food` or `flight`. This sets the colour and label.
+  - `title`: the full name. `short`: 1–2 short words for the tiny grid tile. Use `\u00AD` (a soft hyphen) inside a word of 8 or more letters, e.g. `'Kama\u00ADkura'`.
   - `img`: the file name in `images/` without `.jpg`.
   - `place`: the meeting point text.
   - `maps`: an exact Google Maps link, if we have one. Otherwise set `mapsQuery`, a search string. If neither is set, `place` is searched.
+  - Flights also have `flight` (e.g. `'EY800'`), `from` and `to` (airport codes). The departure time is in departure-airport time, the arrival time in arrival-airport time.
+  - An event that ends the next day (an overnight flight) has `endDate`, plus `contStart`: its departure time in the arrival day's local time, which is where its block starts on that day. It also has `contShort`, the grid label for the arrival day.
   - Optional: `notes` (English), `he` (Hebrew text, shown right-to-left), `ref` (reservation ID), `todo` (shown in red), `link: { href, label }` (booking or ticket page). Without `link`, booked and free tours get a Google search link.
 - `TO_BOOK`, `RESTAURANTS`, `FOOD`: the lists on the "Eat & book" tab.
-- `TRIP_START`, `TRIP_END`, `GRID_START`: the trip dates. `GRID_START` must be the Sunday on or before `TRIP_START`, so the grid is full weeks.
+- `TRIP_START`, `TRIP_END`, `GRID_START`: the trip dates. `GRID_START` must be the Sunday on or before `TRIP_START`. The grid shows two weeks at a time and scrolls down to any further weeks.
 
 Keep to the existing style: same field names, same quoting, events grouped by date.
 
@@ -34,5 +40,5 @@ Use a real photo of the place or dish, not a logo. Wikimedia Commons is a good s
 ## Checking a change
 
 - Open `index.html` in a browser at phone width (about 390 px).
-- `?today=2026-12-12&now=10:15` at the end of the URL pretends it is that day and time in Tokyo, so the "today" highlight and the red now-line can be checked.
+- "Today" and the red now-line follow the phone's clock, which switches time zone while travelling. `?today=2026-12-12&now=10:15` at the end of the URL pretends it is that day and time, so the "today" highlight and the red now-line can be checked.
 - Check all four places: the 2-week grid, the Days carousel, the day (hours) view and the event sheet.

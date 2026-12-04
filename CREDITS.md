@@ -32,3 +32,5 @@ All photos are from Wikimedia Commons and are used under their licences (Creativ
 | burger.jpg | https://commons.wikimedia.org/wiki/File:RedDot_Burger.jpg |
 | gyudon.jpg | https://commons.wikimedia.org/wiki/File:Gyuu-don_001.jpg |
 | tonkatsu.jpg | https://commons.wikimedia.org/wiki/File:"Amai-Yuwaku"_Special_Loin_Pork_Cutlet1.jpg |
+| a380.jpg | https://commons.wikimedia.org/wiki/File:Etihad_Airways,_Airbus_A380-861,_A6-APG_-_LHR_Oct_2023_01.jpg |
+| a321.jpg | https://commons.wikimedia.org/wiki/File:Etihad_Airways,_A6-AED,_Airbus_A321-232.jpg |
