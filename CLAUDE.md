@@ -33,6 +33,19 @@ All content is in the data block near the top of the `<script>` in `index.html`:
 
 Keep to the existing style: same field names, same quoting, events grouped by date.
 
+## The trip doc
+
+The plan lives in a Google Doc that also holds private details, so its link is never written into this repo. In cloud sessions the link is in the `TRIP_DOC_URL` environment variable; otherwise the user pastes it in the request. Take the document ID from it (the part after `/document/d/`) and read the doc as plain text with:
+
+```
+DOC_ID=$(echo "$TRIP_DOC_URL" | sed -E 's|.*/document/d/([^/]+).*|\1|')
+curl -sL "https://docs.google.com/document/d/$DOC_ID/export?format=txt"
+```
+
+It redirects to `*.googleusercontent.com`, so the cloud environment must allow `docs.google.com` and `*.googleusercontent.com`.
+
+When asked to update the site from the doc, compare the doc with the data in `index.html` and apply what differs: new events, changed dates, times or meeting points, removed events, and new food, restaurant or to-book items. The site adds details the doc lacks, so keep the existing photos, Hebrew descriptions, map links and notes. Flight times in the site were checked against the airline schedule, so keep them unless asked to change them. Never copy anything private from the doc into the repo.
+
 ## Adding a photo
 
 Use a real photo of the place or dish, not a logo. Wikimedia Commons is a good source. Save it as `images/<name>.jpg`, about 800 px on the long side and under 300 KB, then add a line to `CREDITS.md` with its source page.
