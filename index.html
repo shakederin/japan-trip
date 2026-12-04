@@ -304,9 +304,9 @@ const EVENTS = [
     notes: 'Departs 22:20 Abu Dhabi time, lands 13:15 Tokyo time the next day (about 10 hours, Airbus A380). The trip doc said 21:05; 22:20 is the published schedule for this date, so check the booking.' },
 
   { id: 'maguro', date: '2026-12-07', start: '19:30', end: '21:00', approx: true, kind: 'food',
-    title: 'Maguro Mart', short: 'Maguro Mart', img: 'maguro',
-    place: 'Maguro Mart', maps: 'https://maps.app.goo.gl/eCHxY7iPqBke6Snn6',
-    notes: 'Tuna dinner on the first evening.' },
+    title: 'Maguro Mart · tuna izakaya dinner', short: 'Tuna dinner', img: 'maguro',
+    place: 'Maguro Mart, Nakano', maps: 'https://maps.app.goo.gl/eCHxY7iPqBke6Snn6',
+    notes: 'Tuna dinner on the first evening. Maguro Mart is a small izakaya in Nakano that serves only bluefin tuna: sashimi, sushi and grilled cuts. Try the "Maguro Mart Mori" (six different parts of the tuna) and the maguro sake. It is popular, so a reservation is usually needed.' },
 
   { id: 'ramen', date: '2026-12-08', start: '11:00', end: '15:00', approx: false, kind: 'booking',
     title: 'Ramen Making from Scratch', short: 'Ramen class', img: 'ramen',
@@ -337,9 +337,10 @@ const EVENTS = [
     place: '2-chōme-33-71 Minamiaoyama, Minato City, 107-0062' },
 
   { id: 'matsue', date: '2026-12-11', start: '13:00', end: '14:30', approx: true, kind: 'reservation',
-    title: 'Matsue · Shibuya Scramble Square', short: 'Matsue', img: 'scramble',
-    place: 'Shibuya Scramble Square', mapsQuery: 'Matsue Shibuya Scramble Square',
-    ref: '6FAR9V', notes: 'Reservation is accepted. Shibuya Sky is in this building (tickets still to book, see Eat & book).' },
+    title: 'Sushi lunch at Matsue · Shibuya Scramble Square', short: 'Sushi lunch', img: 'otoro',
+    place: 'Matsue (松栄) sushi restaurant, 12th floor, Shibuya Scramble Square', mapsQuery: 'Matsue Shibuya Scramble Square sushi',
+    ref: '6FAR9V', link: { href: 'https://www.tablecheck.com/matsue-shibuya', label: 'Reservation page (TableCheck)' },
+    notes: 'Reservation is accepted. Matsue is a sushi restaurant with fish from Toyosu, Kyushu and Hokkaido; set menus are about ¥4,500–¥11,000. Shibuya Sky is in the same building (tickets still to book, see Eat & book).' },
 
   { id: 'shibuyanight', date: '2026-12-11', start: '18:00', end: '20:00', approx: true, kind: 'freetour',
     title: 'Shibuya Night Walking Tour: Discover the Hidden Gems', short: 'Shibuya night', img: 'shibuya',
@@ -413,9 +414,9 @@ const TO_BOOK = [
 ];
 
 const RESTAURANTS = [
-  { title: 'Gyukatsu', sub: 'Breaded beef cutlet', img: 'tonkatsu', mapsQuery: 'Gyukatsu Motomura Tokyo' },
+  { title: 'Gyukatsu Motomura', sub: 'Breaded beef cutlet (gyukatsu) you finish on a hot stone', img: 'tonkatsu', mapsQuery: 'Gyukatsu Motomura Tokyo' },
   { title: 'Yoshinoya', sub: 'Beef bowl (gyudon) chain', img: 'gyudon', mapsQuery: 'Yoshinoya' },
-  { title: 'KADOMASU – The Square Burger', sub: 'The square burger', img: 'burger', mapsQuery: 'KADOMASU THE SQUARE BURGER Tokyo' },
+  { title: 'KADOMASU – The Square Burger', sub: 'A5 wagyu burger in square bread · Asakusa, near Sensō-ji, so it fits the Asakusa tours (12 and 19 Dec) · 9:00–17:00 (18:00 at weekends)', img: 'burger', mapsQuery: 'KADOMASU THE SQUARE BURGER Asakusa' },
 ];
 
 const FOOD = [
@@ -718,7 +719,7 @@ function openSheet(id) {
     <div class="sh-body">
       <div class="row">${ICON.clock}<div class="rt">${DOW_LONG[dow(e.date)]}, ${dnum(e.date)} December${e.endDate ? ` → ${DOW_LONG[dow(e.endDate)]}, ${dnum(e.endDate)}` : ''}<div class="rs">${timeRange(e)} · local time${e.approx ? ' · end time is an estimate' : ''}</div></div></div>
       ${e.todo ? `<div class="row" style="color:var(--red)">${ICON.warn}<div class="rt"><b>${esc(e.todo)}</b></div></div>` : ''}
-      ${e.place ? `<div class="row">${ICON.pin}<div class="rt">${esc(e.place)}<div class="rs">${e.kind === 'flight' ? 'Departure airport' : 'Meeting point'}</div></div></div>` : ''}
+      ${e.place ? `<div class="row">${ICON.pin}<div class="rt">${esc(e.place)}<div class="rs">${e.kind === 'flight' ? 'Departure airport' : e.kind === 'food' || e.kind === 'reservation' ? 'Restaurant' : 'Meeting point'}</div></div></div>` : ''}
       <div class="big-acts">
         <a class="primary" href="${mapsHref(e)}" target="_blank" rel="noopener">Open in Maps</a>
         <a class="secondary" href="${dirHref(e)}" target="_blank" rel="noopener">Directions</a>
