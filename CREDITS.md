@@ -35,3 +35,10 @@ All photos are from Wikimedia Commons and are used under their licences (Creativ
 | a380.jpg | https://commons.wikimedia.org/wiki/File:Etihad_Airways,_Airbus_A380-861,_A6-APG_-_LHR_Oct_2023_01.jpg |
 | a321.jpg | https://commons.wikimedia.org/wiki/File:Etihad_Airways,_A6-AED,_Airbus_A321-232.jpg |
 | eggsando.jpg | https://commons.wikimedia.org/wiki/File:Tamago_Sando_elaborado_en_Argentina.jpg |
+| crab.jpg | https://commons.wikimedia.org/wiki/File:Alaskan_King_Crab.jpg |
+| donut.jpg | https://commons.wikimedia.org/wiki/File:Krispy_kreme_glazed_doughnut.jpg |
+| onigiri.jpg | https://commons.wikimedia.org/wiki/File:Onigiri_002.jpg |
+| shumai.jpg | https://commons.wikimedia.org/wiki/File:Shaomai_by_Kent_Wang_in_Seattle,_Vancouver.jpg |
+| udon.jpg | https://commons.wikimedia.org/wiki/File:Beef_Udon_dishCNE_01.jpg |
+| sushi.jpg | https://commons.wikimedia.org/wiki/File:Shichifuku_Nigiri_Sushi_at_Tsukiji_Tamasushi,_Wing_Takanawa_(20230802203124).jpg |
+| yakitori.jpg | https://commons.wikimedia.org/wiki/File:Yakitori_shop_lanterns_in_Omoide-Yokochō,_Shinjuku,_Tokyo,_Japan_2011_2_(7024865381).jpg |
