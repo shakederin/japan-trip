@@ -34,3 +34,4 @@ All photos are from Wikimedia Commons and are used under their licences (Creativ
 | tonkatsu.jpg | https://commons.wikimedia.org/wiki/File:"Amai-Yuwaku"_Special_Loin_Pork_Cutlet1.jpg |
 | a380.jpg | https://commons.wikimedia.org/wiki/File:Etihad_Airways,_Airbus_A380-861,_A6-APG_-_LHR_Oct_2023_01.jpg |
 | a321.jpg | https://commons.wikimedia.org/wiki/File:Etihad_Airways,_A6-AED,_Airbus_A321-232.jpg |
+| eggsando.jpg | https://commons.wikimedia.org/wiki/File:Tamago_Sando_elaborado_en_Argentina.jpg |

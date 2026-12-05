@@ -192,7 +192,7 @@ main { flex: 1; position: relative; overflow: hidden; }
 .tag { display: inline-block; font-size: 11px; font-weight: 700; color: #fff; background: var(--k); border-radius: 6px; padding: 2px 6px; margin-top: 4px; }
 .mini-btn { font-size: 13px; font-weight: 600; color: var(--blue); background: var(--blue-soft); border-radius: 14px; padding: 6px 12px; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
 .food { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-.ft { position: relative; aspect-ratio: 1 / 1; border-radius: 16px; overflow: hidden; background: var(--surface-2) var(--img) center/cover no-repeat; color: #fff; text-align: left; padding: 10px; display: flex; flex-direction: column; justify-content: flex-end; }
+.ft { position: relative; aspect-ratio: 1 / 1; border-radius: 16px; overflow: hidden; background: #455a64 var(--img) center/cover no-repeat; color: #fff; text-align: left; padding: 10px; display: flex; flex-direction: column; justify-content: flex-end; }
 .ft::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,.75) 100%); }
 .ft > * { position: relative; }
 .ft .fh { font-size: 18px; font-weight: 700; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
@@ -202,6 +202,10 @@ main { flex: 1; position: relative; overflow: hidden; }
 .ft .chk svg { width: 16px; height: 16px; fill: #fff; opacity: 0; }
 .ft.done .chk svg { opacity: 1; }
 .ft.done { filter: saturate(.55); }
+.fw { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.fspot { display: flex; gap: 4px; align-items: flex-start; font-size: 12px; line-height: 1.3; color: var(--muted); text-decoration: none; padding: 2px 4px; }
+.fspot b { color: var(--blue); font-weight: 600; }
+.fspot svg { width: 14px; height: 14px; flex: none; fill: var(--blue); margin-top: 1px; }
 .note { font-size: 12px; color: var(--muted); margin: 6px 4px 0; }
 
 /* ---------- Bottom tabs ---------- */
@@ -419,17 +423,37 @@ const RESTAURANTS = [
   { title: 'KADOMASU – The Square Burger', sub: 'A5 wagyu burger in square bread · Asakusa, near Sensō-ji, so it fits the Asakusa tours (12 and 19 Dec) · 9:00–17:00 (18:00 at weekends)', img: 'burger', mapsQuery: 'KADOMASU THE SQUARE BURGER Asakusa' },
 ];
 
+// spot: where we plan to eat it (optional), with a short note and a Maps search.
 const FOOD = [
-  { id: 'curry',   he: 'קארי',          en: 'Japanese curry', img: 'curry' },
-  { id: 'wagyu',   he: 'בשר ויאגו',     en: 'Wagyu beef',     img: 'wagyu' },
-  { id: 'tempura', he: 'טמפורה',        en: 'Tempura',        img: 'tempura' },
-  { id: 'tuna',    he: 'טונה',          en: 'Tuna (maguro)',  img: 'otoro' },
-  { id: 'burger',  he: 'המבורגר ריבוע', en: 'Square burger',  img: 'burger' },
-  { id: 'crepe',   he: 'קראפ',          en: 'Harajuku crepe', img: 'crepe' },
-  { id: 'karaage', he: 'פריי ציקן',     en: 'Fried chicken',  img: 'karaage' },
-  { id: 'pancake', he: 'פנקייק',        en: 'Pancakes',       img: 'pancake' },
-  { id: 'unagi',   he: 'צלופח',         en: 'Eel (unagi)',    img: 'unagi' },
-  { id: 'ramen',   he: 'ראמן',          en: 'Ramen',          img: 'ramen' },
+  { id: 'curry',    he: 'קארי',          en: 'Japanese curry', img: 'curry' },
+  { id: 'wagyu',    he: 'בשר ויאגו',     en: 'Wagyu beef',     img: 'wagyu' },
+  { id: 'tempura',  he: 'טמפורה',        en: 'Tempura',        img: 'tempura' },
+  { id: 'tuna',     he: 'טונה',          en: 'Tuna (maguro)',  img: 'otoro',
+    spot: 'Maguro Mart', area: 'Nakano · Mon 7 Dec', mapsQuery: 'Maguro Mart Nakano' },
+  { id: 'burger',   he: 'המבורגר ריבוע', en: 'Square burger',  img: 'burger',
+    spot: 'KADOMASU', area: 'Asakusa', mapsQuery: 'KADOMASU THE SQUARE BURGER Asakusa' },
+  { id: 'crepe',    he: 'קראפ',          en: 'Harajuku crepe', img: 'crepe' },
+  { id: 'karaage',  he: 'פריי ציקן',     en: 'Fried chicken (karaage)', img: 'karaage',
+    spot: 'Karaage Yukari', area: 'Asakusa · take-away', mapsQuery: 'Karaage Yukari Asakusa' },
+  { id: 'pancake',  he: 'פנקייק',        en: 'Soufflé pancakes', img: 'pancake',
+    spot: 'The French Toast Factory', area: 'Yodobashi Akiba 8F, Akihabara', mapsQuery: 'The French Toast Factory Yodobashi Akiba' },
+  { id: 'unagi',    he: 'צלופח',         en: 'Eel (unagi)',    img: 'unagi',
+    spot: 'Asakusa Unana', area: 'Asakusa · grilled-eel onigiri', mapsQuery: 'Asakusa Unana' },
+  { id: 'ramen',    he: 'ראמן',          en: 'Ramen',          img: 'ramen',
+    spot: 'Ramen Takahashi', area: 'Kabukicho, Shinjuku · flying-fish shio ramen', mapsQuery: 'Yakiago Shio Ramen Takahashi Shinjuku Honten' },
+  { id: 'eggsando', he: 'סלט ביצים',     en: 'Egg sandwich (tamago sando)', img: 'eggsando' },
+  { id: 'udon',     he: 'אודון',         en: 'Udon',           img: 'udon' },
+  { id: 'donut',    he: 'דונאטס',        en: 'Donuts',         img: 'donut',
+    spot: 'We♡Donut', area: 'Fresh donuts', mapsQuery: 'We Donut Tokyo' },
+  { id: 'onigiri',  he: 'אוניגירי',      en: 'Onigiri',        img: 'onigiri',
+    spot: 'Hitonigiri', area: 'Asakusa ROX2G, 1F', mapsQuery: 'Hitonigiri Asakusa ROX2G' },
+  { id: 'shumai',   he: 'כיסונים',       en: 'Shumai & meat buns', img: 'shumai',
+    spot: 'Sekine', area: 'Asakusa · take-away', mapsQuery: 'Sekine Asakusa shumai' },
+  { id: 'crab',     he: 'סרטנים',        en: 'King crab',      img: 'crab' },
+  { id: 'yakitori', he: 'יקיטורי',       en: 'Yakitori',       img: 'goldengai',
+    spot: 'Omoide Yokocho', area: 'Shinjuku West Exit alley', mapsQuery: 'Omoide Yokocho Shinjuku' },
+  { id: 'sushi',    he: 'סושי ודונבורי', en: 'Sushi, rolls, sashimi don, octopus', img: 'sushi',
+    spot: 'Itamae Sushi', area: 'Edo-style sushi chain', mapsQuery: 'Itamae Sushi Tokyo' },
 ];
 
 // ---------------------------------------------------------------------------
@@ -689,10 +713,13 @@ function renderMore() {
       </div>`).join('')}
     <h2>Food to eat in Japan</h2>
     <div class="food">${FOOD.map(f => `
-      <button class="ft${eaten.includes(f.id) ? ' done' : ''}" data-food="${f.id}" style="--img:url('${imgUrl(f.img)}')" aria-pressed="${eaten.includes(f.id)}">
-        <span class="chk">${ICON.check}</span><span class="fh" dir="rtl">${esc(f.he)}</span><span class="fe">${esc(f.en)}</span>
-      </button>`).join('')}</div>
-    <p class="note">Tap a dish once you've eaten it.</p>
+      <div class="fw">
+        <button class="ft${eaten.includes(f.id) ? ' done' : ''}" data-food="${f.id}" style="--img:url('${imgUrl(f.img)}')" aria-pressed="${eaten.includes(f.id)}">
+          <span class="chk">${ICON.check}</span><span class="fh" dir="rtl">${esc(f.he)}</span><span class="fe">${esc(f.en)}</span>
+        </button>
+        ${f.spot ? `<a class="fspot" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.mapsQuery || f.spot)}" target="_blank" rel="noopener">${ICON.pin}<span><b>${esc(f.spot)}</b>${f.area ? `<br>${esc(f.area)}` : ''}</span></a>` : ''}
+      </div>`).join('')}</div>
+    <p class="note">Tap a dish once you've eaten it. Tap a place name to open it in Maps.</p>
     <h2>Useful</h2>
     <div class="lcard"><div class="lb" style="padding-left:16px">
       <div class="lt">Visit Japan Web (entry QR)</div><div class="ls">Immigration and customs QR codes</div>
